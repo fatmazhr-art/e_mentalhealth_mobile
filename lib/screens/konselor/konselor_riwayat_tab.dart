@@ -133,35 +133,9 @@ class _KonselorRiwayatTabState extends State<KonselorRiwayatTab> {
         Expanded(
           child: items.isEmpty
               ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 96,
-                        height: 96,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFFF1E3D5),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.search_off_rounded,
-                            color: _primary, size: 48),
-                      ),
-                      const SizedBox(height: 20),
-                      Text('Riwayat tidak ditemukan',
-                          style: _t(16, weight: FontWeight.w700)),
-                      const SizedBox(height: 8),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 32),
-                        child: Text(
-                          'Tidak ada riwayat chat yang cocok dengan pencarianmu. '
-                          'Coba kata kunci atau nomor mahasiswa lain.',
-                          textAlign: TextAlign.center,
-                          style: _t(13, color: _textMuted),
-                        ),
-                      ),
-                    ],
-                  ),
-                )
+            child: Text('Tidak ada riwayat yang cocok.',
+                style: _t(14, color: _textMuted)),
+          )
               : ListView.separated(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
             itemCount: items.length,
@@ -202,7 +176,7 @@ class _RiwayatCard extends StatelessWidget {
           onTap: onTap,
           borderRadius: radius,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -213,7 +187,7 @@ class _RiwayatCard extends StatelessWidget {
                         item.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: _t(16, weight: FontWeight.w600),
+                        style: _t(15, weight: FontWeight.w600),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -233,14 +207,14 @@ class _RiwayatCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   '${item.date}, ${item.time} · ${item.duration}',
-                  style: _t(12.5, color: _textMuted),
+                  style: _t(12, color: _textMuted),
                 ),
                 const SizedBox(height: 10),
                 Text(
                   item.topic,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: _t(13),
+                  style: _t(12.5),
                 ),
               ],
             ),

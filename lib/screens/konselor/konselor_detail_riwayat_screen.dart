@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../models/ringkasan_asesmen.dart';
 import 'konselor_chat_widgets.dart';
+import 'konselor_ringkasan_asesmen_card.dart';
+import 'konselor_ringkasan_asesmen_sheet.dart';
 
 // Warna (perkiraan dari gambar, cocokkan hex-nya dengan Figma).
 const _titleDark = Color(0xFF4A1420);
@@ -18,6 +21,7 @@ class KonselorDetailRiwayatScreen extends StatelessWidget {
   final String duration; // contoh: '28 menit'
   final int messageCount;
   final String dayLabel; // contoh: '24 Oktober 2023'
+  final RingkasanAsesmen? ringkasanAsesmen;
 
   const KonselorDetailRiwayatScreen({
     super.key,
@@ -26,6 +30,7 @@ class KonselorDetailRiwayatScreen extends StatelessWidget {
     required this.duration,
     required this.messageCount,
     required this.dayLabel,
+    this.ringkasanAsesmen,
   });
 
   // Data contoh. Nanti diganti data dari API Laravel.
@@ -55,7 +60,35 @@ class KonselorDetailRiwayatScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                 itemCount: _messages.length + 2,
                 itemBuilder: (context, i) {
-                  if (i == 0) return _buildInfoCard();
+                  if (i == 0) {
+                    final ringkasan = ringkasanAsesmen ??
+                        RingkasanAsesmen(
+                          kodeMahasiswa: studentName,
+                          aspek: 'Stres',
+                          skor: 40,
+                          skorMaks: 42,
+                          tingkat: 'Sangat Berat',
+                          daftarPenyebab: const [
+                            'Tugas Akhir',
+                            'Masa depan dan karier',
+                          ],
+                          kutipanCerita:
+                              'Takut tidak diterima kerja setelah lulus karena persaingannya ketat dan pengalamanku masih sedikit.',
+                          tanggalAsesmen: dateLabel,
+                        );
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildInfoCard(),
+                        const SizedBox(height: 6),
+                        RingkasanAsesmenCard(
+                          data: ringkasan,
+                          onTap: () =>
+                              showRingkasanAsesmenSheet(context, ringkasan),
+                        ),
+                      ],
+                    );
+                  }
                   if (i == 1) {
                     return Padding(
                       padding: const EdgeInsets.only(top: 18),

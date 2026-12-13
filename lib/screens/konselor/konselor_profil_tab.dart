@@ -1,95 +1,136 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../services/auth_storage.dart';
-import '../konselor_login_screen.dart';
-import '../ubah_profil_screen.dart';
-import '../kelola_kata_sandi_screen.dart';
-import 'notifikasi_jam_operasional_screen.dart';
 
+import '../auth/0003_login.dart';
+import 'konselor_kelola_kata_sandi_screen.dart';
+import 'konselor_set_pengaktifan_screen.dart';
+import 'konselor_ubah_profil_screen.dart';
+
+// Warna
 const _primary = Color(0xFF7B1E2B);
-const _textDark = Color(0xFF4A1420);
-const _textMuted = Color(0xFF7A5A5F);
+const _textDark = Color(0xFF1A1A1A);
 const _beige = Color(0xFFF1E3D5);
-const _shadow = Color(0x14000000);
+const _cream = Color(0xFFFCF3EA);
+const _badgeBg = Color(0xFFF7D9D6);
+const _divider = Color(0xFFBDA9AB);
 
-TextStyle _t(double size,
-        {FontWeight weight = FontWeight.w400, Color color = _textDark}) =>
-    GoogleFonts.poppins(fontSize: size, fontWeight: weight, color: color);
+TextStyle _t(
+  double size, {
+  FontWeight weight = FontWeight.w400,
+  Color color = _primary,
+}) => GoogleFonts.poppins(fontSize: size, fontWeight: weight, color: color);
 
-/// Tab Profil lengkap sesuai desain Figma.
-class KonselorProfilTab extends StatefulWidget {
+/// Tab Profil konselor: header gelombang, avatar, kartu nama, dan menu.
+class KonselorProfilTab extends StatelessWidget {
   const KonselorProfilTab({super.key});
 
-  @override
-  State<KonselorProfilTab> createState() => _KonselorProfilTabState();
-}
+  // Data contoh. Nanti diganti dari API Laravel.
+  static const _nama = 'DR. SARAH V., SP.KJ';
+  static const _spesialis = 'Spesialis Kedokteran Jiwa';
+  static const _inisial = 'SV';
 
-class _KonselorProfilTabState extends State<KonselorProfilTab> {
+  void _ubahProfil(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const KonselorUbahProfilScreen(),
+      ),
+    );
+  }
 
-  Future<void> _logout() async {
-    final konfirmasi = await showDialog<bool>(
+  void _kelolaKataSandi(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const KonselorKelolaKataSandiScreen(),
+      ),
+    );
+  }
+
+  void _openSetPengaktifan(BuildContext context) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => KonselorSetPengaktifanScreen(
+          initialActive: konselorAktifNotifier.value,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _keluar(BuildContext context) async {
+    final shouldLogout = await showDialog<bool>(
       context: context,
-      barrierColor: const Color(0xFF7A5A5F).withValues(alpha: 0.55),
-      builder: (ctx) => Dialog(
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        insetPadding: const EdgeInsets.symmetric(horizontal: 32),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 28),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(28, 32, 28, 28),
+          padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                width: 64,
-                height: 64,
+                width: 56,
+                height: 56,
                 decoration: const BoxDecoration(
-                  color: _beige,
+                  color: Color(0xFFF5ECE4),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.logout_rounded,
-                    color: _primary, size: 30),
+                child: const Icon(
+                  Icons.logout_rounded,
+                  color: _primary,
+                  size: 26,
+                ),
               ),
-              const SizedBox(height: 20),
-              Text('Yakin ingin keluar?',
-                  textAlign: TextAlign.center,
-                  style: _t(17, weight: FontWeight.w700, color: _primary)),
-              const SizedBox(height: 10),
+              const SizedBox(height: 18),
+              Text(
+                'Yakin ingin keluar?',
+                textAlign: TextAlign.center,
+                style: _t(17, weight: FontWeight.w700, color: _primary),
+              ),
+              const SizedBox(height: 6),
               Text(
                 'Kamu akan keluar dari akun konselor. Chat yang belum selesai tetap tersimpan.',
                 textAlign: TextAlign.center,
-                style: _t(13.5, color: _textMuted),
+                style: _t(13, color: const Color(0xFF8C7A7B)),
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
               SizedBox(
                 width: double.infinity,
-                height: 50,
+                height: 46,
                 child: ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx, true),
+                  onPressed: () => Navigator.of(dialogContext).pop(true),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _primary,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: const StadiumBorder(),
                   ),
-                  child: Text('Ya, Keluar',
-                      style: _t(15,
-                          weight: FontWeight.w600, color: Colors.white)),
+                  child: Text(
+                    'Ya, Keluar',
+                    style: _t(14, weight: FontWeight.w600, color: Colors.white),
+                  ),
                 ),
               ),
               const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
-                height: 50,
+                height: 46,
                 child: ElevatedButton(
-                  onPressed: () => Navigator.pop(ctx, false),
+                  onPressed: () => Navigator.of(dialogContext).pop(false),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: _beige,
                     foregroundColor: _primary,
                     elevation: 0,
                     shape: const StadiumBorder(),
                   ),
-                  child: Text('Batal',
-                      style: _t(15,
-                          weight: FontWeight.w600, color: _primary)),
+                  child: Text(
+                    'Batal',
+                    style: _t(14, weight: FontWeight.w600, color: _primary),
+                  ),
                 ),
               ),
             ],
@@ -98,264 +139,245 @@ class _KonselorProfilTabState extends State<KonselorProfilTab> {
       ),
     );
 
-    if (konfirmasi != true) return;
-    await AuthStorage.clear();
-    if (!mounted) return;
-    Navigator.pushAndRemoveUntil(
-      context,
-      MaterialPageRoute(builder: (_) => const KonselorLoginScreen()),
-      (route) => false,
-    );
+    if (shouldLogout == true && context.mounted) {
+      // TODO: hapus token / sesi login dari penyimpanan.
+      Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        (route) => false,
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Column(
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light, // ikon status bar putih di atas maroon
+      child: ListView(
+        padding: EdgeInsets.zero,
         children: [
-          _buildWaveHeader(),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 40),
-            child: Column(
+          // Header gelombang + avatar + kartu nama
+          SizedBox(
+            height: 264,
+            child: Stack(
+              clipBehavior: Clip.none,
               children: [
-                const SizedBox(height: 52), // ruang avatar yang overlap
-                _buildNameCard(),
-                const SizedBox(height: 24),
-                _buildMenuCard(),
+                const Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: 150,
+                  child: CustomPaint(painter: _WavePainter()),
+                ),
+                Positioned(
+                  top: 187,
+                  left: 0,
+                  right: 0,
+                  child: Center(child: _buildNameCard()),
+                ),
+                Positioned(
+                  top: 103,
+                  left: 0,
+                  right: 0,
+                  child: Center(child: _buildAvatar()),
+                ),
               ],
             ),
           ),
-        ],
-      ),
-    );
-  }
+          const SizedBox(height: 42),
 
-  // ── Wave header + avatar ─────────────────────────────────────────────────
-
-  Widget _buildWaveHeader() {
-    return SizedBox(
-      height: 170,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          SizedBox.expand(child: CustomPaint(painter: _WavePainter())),
-          Positioned(
-            bottom: -44,
-            left: 0,
-            right: 0,
-            child: Center(
-              child: Container(
-                width: 90,
-                height: 90,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _beige,
-                  border: Border.all(color: _primary, width: 3),
-                  boxShadow: const [
-                    BoxShadow(
-                        color: _shadow, blurRadius: 12, offset: Offset(0, 4)),
-                  ],
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  'SV',
-                  style: _t(28, weight: FontWeight.w800, color: _primary),
-                ),
+          // Menu
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(26),
+                border: Border.all(color: _primary, width: 1.2),
+              ),
+              child: Column(
+                children: [
+                  _MenuRow(
+                    label: 'Ubah Profil',
+                    trailing: const Icon(
+                      Icons.chevron_right_rounded,
+                      color: _primary,
+                      size: 28,
+                    ),
+                    onTap: () => _ubahProfil(context),
+                  ),
+                  const _MenuDivider(),
+                  _MenuRow(
+                    label: 'Kelola Kata Sandi',
+                    trailing: const Icon(
+                      Icons.chevron_right_rounded,
+                      color: _primary,
+                      size: 28,
+                    ),
+                    onTap: () => _kelolaKataSandi(context),
+                  ),
+                  const _MenuDivider(),
+                  _MenuRow(
+                    label: 'Notifikasi Jam Operasional',
+                    trailing: ValueListenableBuilder<bool>(
+                      valueListenable: konselorAktifNotifier,
+                      builder: (_, aktif, _) => Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: _badgeBg,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          aktif ? 'Aktif' : 'Tidak aktif',
+                          style: _t(12.5, weight: FontWeight.w600),
+                        ),
+                      ),
+                    ),
+                    onTap: () => _openSetPengaktifan(context),
+                  ),
+                  const _MenuDivider(),
+                  _MenuRow(
+                    label: 'Keluar',
+                    trailing: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        color: _primary,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: const Icon(
+                        Icons.logout_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                    onTap: () => _keluar(context),
+                  ),
+                ],
               ),
             ),
           ),
+          const SizedBox(height: 24),
         ],
       ),
     );
   }
 
-  // ── Kartu nama ───────────────────────────────────────────────────────────
+  Widget _buildAvatar() {
+    return Container(
+      width: 100,
+      height: 100,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: _beige,
+        shape: BoxShape.circle,
+        border: Border.all(color: _primary, width: 3),
+      ),
+      child: Text(_inisial, style: _t(32, weight: FontWeight.w700)),
+    );
+  }
 
   Widget _buildNameCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border:
-            Border.all(color: _primary.withValues(alpha: 0.35), width: 1.5),
-        boxShadow: const [
-          BoxShadow(color: _shadow, blurRadius: 10, offset: Offset(0, 2)),
-        ],
-      ),
-      child: Column(
-        children: [
-          Text('DR. SARAH V., SP.KJ',
-              style: _t(17, weight: FontWeight.w800)),
-          const SizedBox(height: 4),
-          Text('Spesialis Kedokteran Jiwa',
-              style: _t(13.5, color: _textMuted)),
-        ],
-      ),
-    );
-  }
-
-  // ── Kartu menu ───────────────────────────────────────────────────────────
-
-  Widget _buildMenuCard() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border:
-            Border.all(color: _primary.withValues(alpha: 0.35), width: 1.5),
-        boxShadow: const [
-          BoxShadow(color: _shadow, blurRadius: 10, offset: Offset(0, 2)),
-        ],
-      ),
-      child: Column(
-        children: [
-          _MenuItem(
-            label: 'Ubah Profil',
-            trailing:
-                const Icon(Icons.chevron_right_rounded, color: _primary, size: 24),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const UbahProfilScreen()),
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 280),
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.fromLTRB(16, 32, 16, 14),
+        decoration: BoxDecoration(
+          color: _cream,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: _primary),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              _nama,
+              textAlign: TextAlign.center,
+              style: _t(15, weight: FontWeight.w700, color: _textDark),
             ),
-          ),
-          const _Divider(),
-          _MenuItem(
-            label: 'Kelola Kata Sandi',
-            trailing:
-                const Icon(Icons.chevron_right_rounded, color: _primary, size: 24),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const KelolaKataSandiScreen()),
+            const SizedBox(height: 2),
+            Text(
+              _spesialis,
+              textAlign: TextAlign.center,
+              style: _t(12, color: _textDark),
             ),
-          ),
-          const _Divider(),
-          _MenuItem(
-            label: 'Notifikasi Jam Operasional',
-            trailing:
-                const Icon(Icons.chevron_right_rounded, color: _primary, size: 24),
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const NotifikasiJamOperasionalScreen(),
-              ),
-            ),
-          ),
-          const _Divider(),
-          _MenuItem(
-            label: 'Keluar',
-            trailing: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: _primary,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Icon(Icons.logout_rounded,
-                  color: Colors.white, size: 20),
-            ),
-            onTap: _logout,
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 }
 
-// ── Komponen lokal ──────────────────────────────────────────────────────────
+// ── Baris menu ───────────────────────────────────────────────────────────────
 
-class _MenuItem extends StatelessWidget {
+class _MenuRow extends StatelessWidget {
   final String label;
   final Widget trailing;
   final VoidCallback onTap;
 
-  const _MenuItem(
-      {required this.label, required this.trailing, required this.onTap});
+  const _MenuRow({
+    required this.label,
+    required this.trailing,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: GoogleFonts.poppins(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                    color: const Color(0xFF4A1420),
-                  ),
-                ),
-              ),
-              trailing,
-            ],
-          ),
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(26),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
+        child: Row(
+          children: [
+            Expanded(child: Text(label, style: _t(16))),
+            trailing,
+          ],
         ),
       ),
     );
   }
 }
 
-class _Divider extends StatelessWidget {
-  const _Divider();
+class _MenuDivider extends StatelessWidget {
+  const _MenuDivider();
 
   @override
-  Widget build(BuildContext context) => const Divider(
-        height: 1,
-        thickness: 1,
-        color: Color(0xFFF0E4DC),
-        indent: 20,
-        endIndent: 20,
-      );
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.symmetric(horizontal: 20),
+    child: Divider(height: 1, thickness: 1, color: _divider),
+  );
 }
 
-// ── Wave painter ────────────────────────────────────────────────────────────
+// ── Header gelombang (empat lapis warna) ─────────────────────────────────────
 
 class _WavePainter extends CustomPainter {
+  const _WavePainter();
+
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
 
-    // Layer paling belakang – merah muda paling terang
-    final p1 = Paint()..color = const Color(0xFFE8919D);
-    final path1 = Path()
-      ..moveTo(0, 0)
-      ..lineTo(w, 0)
-      ..lineTo(w, h * 0.85)
-      ..cubicTo(w * 0.75, h * 1.00, w * 0.45, h * 0.70, w * 0.20, h * 0.88)
-      ..cubicTo(w * 0.10, h * 0.93, 0, h * 0.85, 0, h * 0.85)
-      ..close();
-    canvas.drawPath(path1, p1);
+    void layer(Color color, double y0, double c1y, double c2y, double y1) {
+      final path = Path()
+        ..moveTo(0, 0)
+        ..lineTo(0, y0 * h)
+        ..cubicTo(w * 0.30, c1y * h, w * 0.62, c2y * h, w, y1 * h)
+        ..lineTo(w, 0)
+        ..close();
+      canvas.drawPath(path, Paint()..color = color);
+    }
 
-    // Layer tengah – merah muda medium
-    final p2 = Paint()..color = const Color(0xFFD44F61);
-    final path2 = Path()
-      ..moveTo(0, 0)
-      ..lineTo(w, 0)
-      ..lineTo(w, h * 0.70)
-      ..cubicTo(w * 0.72, h * 0.88, w * 0.45, h * 0.58, w * 0.22, h * 0.75)
-      ..cubicTo(w * 0.11, h * 0.82, 0, h * 0.72, 0, h * 0.72)
-      ..close();
-    canvas.drawPath(path2, p2);
-
-    // Layer depan – maroon
-    final p3 = Paint()..color = const Color(0xFF7B1E2B);
-    final path3 = Path()
-      ..moveTo(0, 0)
-      ..lineTo(w, 0)
-      ..lineTo(w, h * 0.55)
-      ..cubicTo(w * 0.68, h * 0.74, w * 0.40, h * 0.44, w * 0.18, h * 0.62)
-      ..cubicTo(w * 0.09, h * 0.68, 0, h * 0.60, 0, h * 0.60)
-      ..close();
-    canvas.drawPath(path3, p3);
+    // Dari lapisan paling belakang (bawah) ke paling depan (atas)
+    layer(const Color(0xFFF1E3D5), 0.90, 0.64, 1.00, 0.80);
+    layer(const Color(0xFFE3ADA9), 0.76, 0.58, 0.90, 0.66);
+    layer(const Color(0xFFBC5A62), 0.54, 0.30, 0.70, 0.34);
+    layer(const Color(0xFF7B1E2B), 0.32, 0.16, 0.60, 0.16);
   }
 
   @override
